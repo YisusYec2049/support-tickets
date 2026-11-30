@@ -8,7 +8,7 @@ import type { CasoSoporte, MensajeCaso } from '../types'
 import { RT_SCHEMA, subirAdjunto } from '../mesa/datos'
 import { useAdminCasos, respondioUsuario } from '../mesa/useAdminCasos'
 import { AdjuntoSolicitud, Back, Badge, Composer, NewTag, Thread, rise } from '../mesa/ui'
-import { fDate, fDateTime, rel, tiempoResolucion } from '../mesa/formato'
+import { fDate, fDateTime, rel, tiempoResolucionLaboral } from '../mesa/formato'
 import { ESTADO_LABEL, ID_LABEL, SIN_ID, SIN_INSCRIPCION } from '../mesa/constantes'
 
 /** Detalle del caso (admin): cola de casos activos a la izquierda, el caso a la derecha. */
@@ -138,7 +138,7 @@ export default function CasoAdmin() {
   if (!SIN_ID.includes(caso.tipo_soporte) && caso.numero_id) datos.push([ID_LABEL[caso.tipo_soporte] ?? 'ID', caso.numero_id])
   if (caso.nombre_inscripcion) datos.push(['Nombre de inscripción', caso.nombre_inscripcion])
   datos.push(['Radicado', fDateTime(caso.created_at)])
-  if (caso.estado === 'resuelto') datos.push(['Tiempo de resolución', tiempoResolucion(caso)])
+  if (caso.estado === 'resuelto') datos.push(['Tiempo de resolución', tiempoResolucionLaboral(caso)])
 
   return (
     <section className="page">
@@ -197,7 +197,7 @@ export default function CasoAdmin() {
               vacio="Aún no hay mensajes. Tu respuesta será la primera."
             />
             {caso.estado === 'resuelto' ? (
-              <div className="resolved-note"><p>Caso resuelto en {tiempoResolucion(caso)} · {fDate(caso.updated_at)}.</p></div>
+              <div className="resolved-note"><p>Caso resuelto en {tiempoResolucionLaboral(caso)} · {fDate(caso.updated_at)}.</p></div>
             ) : (
               <Composer
                 value={msg}

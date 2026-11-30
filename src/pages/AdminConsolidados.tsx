@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { isAdminAuthenticated } from '../lib/adminAuth'
 import type { CasoSoporte } from '../types'
 import { Back, Badge, Ic, rise } from '../mesa/ui'
-import { dur, fDate, tiempoResolucion } from '../mesa/formato'
+import { durHoras, fDate, msLaborales, tiempoResolucionLaboral } from '../mesa/formato'
 import { ESTADO_LABEL, TIPOS_SOPORTE } from '../mesa/constantes'
 
 function filas(casos: CasoSoporte[]) {
@@ -19,7 +19,7 @@ function filas(casos: CasoSoporte[]) {
     Descripción: c.descripcion,
     Estado: c.estado,
     Fecha: fDate(c.created_at),
-    'Tiempo Resolución': tiempoResolucion(c),
+    'Tiempo Resolución': tiempoResolucionLaboral(c),
   }))
 }
 
@@ -98,7 +98,7 @@ export default function AdminConsolidados() {
   const resueltos = casos.filter((c) => c.estado === 'resuelto')
   const efectividad = total ? Math.round((resueltos.length / total) * 1000) / 10 : 0
   const promedio = resueltos.length
-    ? dur(resueltos.reduce((s, c) => s + (new Date(c.updated_at).getTime() - new Date(c.created_at).getTime()), 0) / resueltos.length)
+    ? durHoras(resueltos.reduce((s, c) => s + msLaborales(c.created_at, c.updated_at), 0) / resueltos.length)
     : '—'
   const contar = (key: (c: CasoSoporte) => string) =>
     Object.entries(casos.reduce<Record<string, number>>((acc, c) => { const k = key(c); acc[k] = (acc[k] ?? 0) + 1; return acc }, {}))
@@ -176,7 +176,7 @@ export default function AdminConsolidados() {
                     <td data-c="tipo">{c.tipo_soporte}</td>
                     <td data-c="estado"><Badge estado={c.estado} /></td>
                     <td data-c="fecha" className="num">{fDate(c.created_at)}</td>
-                    <td data-c="extra" className="num">{tiempoResolucion(c)}</td>
+                    <td data-c="extra" className="num">{tiempoResolucionLaboral(c)}</td>
                   </tr>
                 ))}
               </tbody>
