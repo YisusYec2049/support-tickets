@@ -100,11 +100,13 @@ export function msLaborales(desdeIso: string, hastaIso: string): number {
   return total
 }
 
-/** Duración solo en horas: "21 h 30 min", "3 h", "45 min". */
+/** Horas laborales: "21 h 30 min", "45 min"; desde 24 h pasa a días de 24 h: "1 d 6 h". */
 export function durHoras(ms: number): string {
   const t = Math.floor(ms / 60000)
-  const h = Math.floor(t / 60)
+  const d = Math.floor(t / 1440)
+  const h = Math.floor((t % 1440) / 60)
   const mi = t % 60
+  if (d > 0) return h ? `${d} d ${h} h` : `${d} d`
   if (h === 0) return `${mi} min`
   return mi ? `${h} h ${mi} min` : `${h} h`
 }
