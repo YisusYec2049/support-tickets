@@ -42,9 +42,12 @@ export default function NuevoCasoCartera() {
     if (!getUserEmail()) navigate('/', { replace: true })
   }, [navigate])
 
-  // En Cartera todos los campos son obligatorios, incluida la inscripción.
-  const falta = (k: keyof Form) => tried && !form[k].trim()
-  const valido = (Object.keys(form) as (keyof Form)[]).every((k) => form[k].trim())
+  // Con "Otro" no hay inscripción detrás: el bloque se cierra, no se pide y se guarda vacío.
+  const conInscripcion = form.tipo_soporte !== 'Otro'
+  const requeridos: (keyof Form)[] = ['nombre', 'correo', 'unidad_negocio', 'tipo_soporte', 'descripcion',
+    ...(conInscripcion ? (['tipo_usuario', 'numero_id', 'nombre_inscripcion'] as (keyof Form)[]) : [])]
+  const falta = (k: keyof Form) => tried && requeridos.includes(k) && !form[k].trim()
+  const valido = requeridos.every((k) => form[k].trim())
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
 
@@ -70,9 +73,9 @@ export default function NuevoCasoCartera() {
             caso_numero,
             nombre: form.nombre.trim(),
             correo: form.correo.toLowerCase().trim(),
-            tipo_usuario: form.tipo_usuario,
-            numero_id: form.numero_id.trim(),
-            nombre_inscripcion: form.nombre_inscripcion.trim(),
+            tipo_usuario: conInscripcion ? form.tipo_usuario : '',
+            numero_id: conInscripcion ? form.numero_id.trim() : '',
+            nombre_inscripcion: conInscripcion ? form.nombre_inscripcion.trim() : '',
             unidad_negocio: form.unidad_negocio,
             tipo_soporte: form.tipo_soporte,
             descripcion: form.descripcion.trim(),
@@ -155,20 +158,18 @@ export default function NuevoCasoCartera() {
 
         <div {...rise(2)}>
           <div className="fgroup">
-            <p className="glabel">Inscripción</p>
-            <div className="nv-irow">
-              {pills('tipo_usuario', 'Tipo de inscripción', ['Individual', 'Empresarial'])}
-              {campo('numero_id', 'N° de inscripción', 'Ej. 2024-001234')}
-              {campo('nombre_inscripcion', 'Nombre de la inscripción', 'Ej. Diplomado en Gestión Financiera')}
-            </div>
-            {pills('unidad_negocio', 'Unidad de negocio', UNIDADES)}
-          </div>
-        </div>
-
-        <div {...rise(3)}>
-          <div className="fgroup">
             <p className="glabel">Qué necesitas</p>
             {pills('tipo_soporte', 'Tipo de soporte', TIPOS_CARTERA)}
+            <div className={`plega ${conInscripcion ? '' : 'cerrado'}`} inert={!conInscripcion}>
+              <div className="clip">
+                <div className="in nv-irow">
+                  {pills('tipo_usuario', 'Tipo de inscripción', ['Individual', 'Empresarial'])}
+                  {campo('numero_id', 'N° de inscripción', 'Ej. 2024-001234')}
+                  {campo('nombre_inscripcion', 'Nombre de la inscripción', 'Ej. Diplomado en Gestión Financiera')}
+                </div>
+              </div>
+            </div>
+            {pills('unidad_negocio', 'Unidad de negocio', UNIDADES)}
             <div className="nv-drow">
               <div className={`field ${falta('descripcion') ? 'bad' : ''}`}>
                 <label htmlFor="c-descripcion">Descripción</label>

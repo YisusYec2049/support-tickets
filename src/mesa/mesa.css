@@ -493,3 +493,13 @@
 .mda .modal{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:22px;background:var(--bg);border:1px solid var(--b200);box-shadow:0 30px 70px -30px rgba(23,37,84,.6);animation:pop .45s var(--ease) both}
 .mda .modal h2{margin:0;font-size:20px;letter-spacing:-.02em}
 .mda .modal p{margin:0;color:var(--text2);font-size:14.5px}
+
+/* ── bloque que se abre y se cierra suave (inscripción en Radicar caso) ──
+   Siempre montado: al abrir gana altura y el contenido aparece un instante después;
+   al cerrar el contenido se desvanece primero y la altura lo sigue. */
+.mda .plega{--suave:cubic-bezier(.32,.72,0,1);display:grid;grid-template-rows:1fr;margin-top:0;transition:grid-template-rows .42s var(--suave),margin-top .42s var(--suave)}
+.mda .plega > .clip{min-height:0;overflow:hidden;padding:4px;margin:-4px}
+.mda .plega .in{opacity:1;transform:none;transition:opacity .28s ease-out .1s,transform .42s var(--suave)}
+.mda .plega.cerrado{grid-template-rows:0fr;margin-top:-14px}
+.mda .plega.cerrado .in{opacity:0;transform:translateY(-6px);transition:opacity .16s ease-in,transform .36s var(--suave)}
+@media (prefers-reduced-motion:reduce){.mda .plega,.mda .plega .in{transition:none}}

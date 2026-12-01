@@ -19,6 +19,7 @@ export const SIN_INSCRIPCION = [
   'Comprobante de Egreso',
   'Conciliaciones Bancarias',
   'Reportes',
+  'Otros',
 ]
 
 /** Tipos cuyo ID no se muestra en el detalle. */

@@ -168,8 +168,9 @@ export default function NuevoCaso() {
               {falta('tipo_soporte') && <span className="err">Elige el tipo de soporte.</span>}
             </div>
 
-            {conInscripcion && (
-              <div className="nv-irow appear">
+            <div className={`plega ${conInscripcion ? '' : 'cerrado'}`} inert={!conInscripcion}>
+              <div className="clip">
+              <div className="in nv-irow">
                 <div className="field">
                   <span className="flabel" id="lbl-ins">Tipo de inscripción</span>
                   <div className="seg" role="radiogroup" aria-labelledby="lbl-ins">
@@ -183,7 +184,8 @@ export default function NuevoCaso() {
                 <Campo k="numero_id" label={idLabel} ph="Ej. #356" value={form.numero_id} onChange={set('numero_id')} bad={falta('numero_id')} />
                 <Campo k="nombre_inscripcion" label="Nombre de inscripción" ph="Ej. Carlos Andrés Ramírez Molina" value={form.nombre_inscripcion} onChange={set('nombre_inscripcion')} bad={falta('nombre_inscripcion')} />
               </div>
-            )}
+              </div>
+            </div>
 
             <div className="nv-drow">
               <div className={`field ${falta('descripcion') ? 'bad' : ''}`}>
